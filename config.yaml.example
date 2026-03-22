@@ -1,0 +1,23 @@
+venues:
+  - name: "The Crocodile"
+    ticketmaster_id: "KovZpZAdIEkA"
+    seatgeek_id: "3456"
+  - name: "Neumos"
+    seatgeek_id: "7890"
+    scrape_url: "https://www.neumos.com/events"
+  - name: "Showbox"
+    ticketmaster_id: "KovZpZAFk61A"
+  - name: "Tractor Tavern"
+    ticketmaster_id: "KovZpZAE6deA"
+  - name: "Neptune Theatre"
+    ticketmaster_id: "KovZpZAEAadA"
+
+defaults:
+  sort_by: "date"  # date | genre | popularity
+
+features:
+  spotify_follow_highlight: true
+  youtube_embeds: true
+
+output:
+  path: "output/index.html"
