@@ -13,6 +13,7 @@ from concert_helper.follows.spotify_follows import SpotifyFollowsClient
 from concert_helper.models import Artist, Event
 from concert_helper.rendering.renderer import Renderer
 from concert_helper.sources.base import ConcertSourceChain
+from concert_helper.sources.dice import DiceSource
 from concert_helper.sources.seatgeek import SeatGeekSource
 from concert_helper.sources.scraper import ScraperSource
 from concert_helper.sources.ticketmaster import TicketmasterSource
@@ -60,6 +61,9 @@ class Orchestrator:
 
         if self._config.seatgeek_client_id:
             sources.append(SeatGeekSource(self._config.seatgeek_client_id))
+
+        if self._config.dice_api_token:
+            sources.append(DiceSource(self._config.dice_api_token))
 
         sources.append(ScraperSource())
 

@@ -58,6 +58,41 @@ class SeatGeekSource(ConcertSource):
 
         return events
 
+    @staticmethod
+    def lookup_venues(client_id: str, query: str) -> list[dict]:
+        """Search SeatGeek for venues by name.
+
+        Args:
+            client_id: SeatGeek client ID.
+            query: Venue name to search for.
+
+        Returns:
+            List of dicts with 'name', 'id', 'city', 'state' keys.
+        """
+        import requests
+
+        resp = requests.get(
+            f"{BASE_URL}/venues",
+            params={
+                "client_id": client_id,
+                "q": query,
+                "per_page": 10,
+            },
+            timeout=10,
+        )
+        resp.raise_for_status()
+
+        data = resp.json()
+        results = []
+        for v in data.get("venues", []):
+            results.append({
+                "name": v.get("name", ""),
+                "id": str(v.get("id", "")),
+                "city": v.get("city", ""),
+                "state": v.get("state", ""),
+            })
+        return results
+
     def _parse_event(self, raw: dict, venue: Venue) -> Event | None:
         """Parse a single SeatGeek event into our Event model."""
         try:

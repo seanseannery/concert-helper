@@ -31,7 +31,8 @@ python run.py --lookup-venues "Showbox"  # find Ticketmaster venue IDs
   - `sources/` — concert data providers
     - `base.py` — `ConcertSource` ABC, `ConcertSourceChain` (failover logic), shared retry/backoff via `_api_request()`
     - `ticketmaster.py` — Ticketmaster Discovery API (includes `lookup_venues()` static method)
-    - `seatgeek.py` — SeatGeek API
+    - `seatgeek.py` — SeatGeek API (includes `lookup_venues()` static method)
+    - `dice.py` — DICE.fm GraphQL API (bearer token auth, filters events by venue name match)
     - `scraper.py` — venue website scraper with `SCRAPER_REGISTRY` + `VenueParser` ABC
   - `enrichment/` — music metadata
     - `base.py` — `MusicEnricher` ABC
@@ -48,7 +49,7 @@ python run.py --lookup-venues "Showbox"  # find Ticketmaster venue IDs
 ## Architecture Notes
 
 - **Pipeline flow:** Config → ConcertSourceChain (per venue, sequential) → deduplicate artists → enrich (ThreadPoolExecutor, max 5 workers) → mark followed → Renderer → `output/index.html`
-- **Failover order:** Ticketmaster → SeatGeek → Scraper. Chain moves to next source on empty results or `SourceUnavailableError`.
+- **Failover order:** Ticketmaster → SeatGeek → DICE → Scraper. Chain moves to next source on empty results or `SourceUnavailableError`.
 - **Retry policy:** Exponential backoff (1s, 2s, 4s) on HTTP 429/500/502/503. Auth errors (401/403) fail immediately. 10s request timeout.
 - **Concurrency:** Venue fetching is sequential (rate limit safety). Artist enrichment is parallel (ThreadPoolExecutor). Each enricher gets its own HTTP session.
 - **Graceful degradation:** Every layer is optional. Missing API keys skip that service. Enrichment failures log and continue. Output is always generated, even if empty, with an error banner.
@@ -69,6 +70,7 @@ python run.py --lookup-venues "Showbox"  # find Ticketmaster venue IDs
 - **SeatGeek API** — secondary/failover concert data
 - **Spotify Web API** — artist metadata, top tracks (Client Credentials), followed artists (Authorization Code with `user-follow-read` scope)
 - **YouTube Data API v3** — music video embeds (100 units/search, 10K/day quota)
+- **DICE.fm GraphQL API** — partner event data (bearer token, venue matched by name)
 
 ## Environment Variables (.env)
 
@@ -78,4 +80,5 @@ SEATGEEK_CLIENT_ID=
 SPOTIFY_CLIENT_ID=
 SPOTIFY_CLIENT_SECRET=
 YOUTUBE_API_KEY=
+DICE_API_TOKEN=
 ```

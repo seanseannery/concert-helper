@@ -11,6 +11,7 @@ import webbrowser
 from concert_helper import ConfigError
 from concert_helper.config import load_config
 from concert_helper.orchestrator import Orchestrator
+from concert_helper.sources.seatgeek import SeatGeekSource
 from concert_helper.sources.ticketmaster import TicketmasterSource
 
 
@@ -37,7 +38,7 @@ def main() -> None:
     parser.add_argument(
         "--lookup-venues",
         metavar="QUERY",
-        help="Search Ticketmaster for venue IDs by name",
+        help="Search Ticketmaster and SeatGeek for venue IDs by name",
     )
     parser.add_argument(
         "--no-enrich",
@@ -86,35 +87,57 @@ def main() -> None:
 
 
 def _lookup_venues(args: argparse.Namespace) -> None:
-    """Search Ticketmaster for venue IDs."""
+    """Search Ticketmaster and SeatGeek for venue IDs."""
     import os
 
     from dotenv import load_dotenv
 
     load_dotenv()
-    api_key = os.getenv("TICKETMASTER_API_KEY", "")
+    query = args.lookup_venues
+    found_any = False
 
-    if not api_key or api_key == "your_key_here":
-        print("Error: TICKETMASTER_API_KEY not set in .env")
-        sys.exit(1)
+    # Ticketmaster
+    tm_key = os.getenv("TICKETMASTER_API_KEY", "")
+    if tm_key and tm_key != "your_key_here":
+        print(f"Searching Ticketmaster for: {query}\n")
+        try:
+            results = TicketmasterSource.lookup_venues(tm_key, query)
+            if results:
+                found_any = True
+                for v in results:
+                    print(f"  {v['name']}")
+                    print(f"    ticketmaster_id: {v['id']}")
+                    print(f"    Location: {v['city']}, {v['state']}")
+                    print()
+            else:
+                print("  No Ticketmaster results.\n")
+        except Exception as exc:
+            print(f"  Ticketmaster error: {exc}\n")
+    else:
+        print("Ticketmaster: skipped (API key not configured)\n")
 
-    print(f"Searching Ticketmaster for: {args.lookup_venues}\n")
+    # SeatGeek
+    sg_id = os.getenv("SEATGEEK_CLIENT_ID", "")
+    if sg_id and sg_id != "your_key_here":
+        print(f"Searching SeatGeek for: {query}\n")
+        try:
+            results = SeatGeekSource.lookup_venues(sg_id, query)
+            if results:
+                found_any = True
+                for v in results:
+                    print(f"  {v['name']}")
+                    print(f"    seatgeek_id: {v['id']}")
+                    print(f"    Location: {v['city']}, {v['state']}")
+                    print()
+            else:
+                print("  No SeatGeek results.\n")
+        except Exception as exc:
+            print(f"  SeatGeek error: {exc}\n")
+    else:
+        print("SeatGeek: skipped (client ID not configured)\n")
 
-    try:
-        results = TicketmasterSource.lookup_venues(api_key, args.lookup_venues)
-    except Exception as exc:
-        print(f"Error: {exc}")
-        sys.exit(1)
-
-    if not results:
-        print("No venues found.")
-        return
-
-    for v in results:
-        print(f"  {v['name']}")
-        print(f"    ID: {v['id']}")
-        print(f"    Location: {v['city']}, {v['state']}")
-        print()
+    if not found_any:
+        print("No venues found. Check that at least one API key is set in .env.")
 
 
 if __name__ == "__main__":

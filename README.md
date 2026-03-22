@@ -31,12 +31,14 @@ SEATGEEK_CLIENT_ID=your_key_here
 SPOTIFY_CLIENT_ID=your_key_here
 SPOTIFY_CLIENT_SECRET=your_key_here
 YOUTUBE_API_KEY=your_key_here
+DICE_API_TOKEN=your_token_here
 ```
 
 | Key | Where to get it | Required? |
 |-----|----------------|-----------|
 | `TICKETMASTER_API_KEY` | [Ticketmaster Developer Portal](https://developer.ticketmaster.com/) | Recommended (primary concert data source) |
 | `SEATGEEK_CLIENT_ID` | [SeatGeek Platform](https://platform.seatgeek.com/) | Optional (failover source) |
+| `DICE_API_TOKEN` | DICE partner dashboard (MIO) | Optional (failover source) |
 | `SPOTIFY_CLIENT_ID` / `SPOTIFY_CLIENT_SECRET` | [Spotify Developer Dashboard](https://developer.spotify.com/dashboard) | Optional (enables artist metadata, top tracks, follow highlighting) |
 | `YOUTUBE_API_KEY` | [Google Cloud Console](https://console.cloud.google.com/) (YouTube Data API v3) | Optional (enables music video embeds) |
 

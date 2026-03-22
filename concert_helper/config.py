@@ -32,6 +32,7 @@ class Config:
     spotify_client_id: str = ""
     spotify_client_secret: str = ""
     youtube_api_key: str = ""
+    dice_api_token: str = ""
 
     # Runtime flags
     verbose: bool = False
@@ -96,6 +97,7 @@ def load_config(
         spotify_client_id=os.getenv("SPOTIFY_CLIENT_ID", ""),
         spotify_client_secret=os.getenv("SPOTIFY_CLIENT_SECRET", ""),
         youtube_api_key=os.getenv("YOUTUBE_API_KEY", ""),
+        dice_api_token=os.getenv("DICE_API_TOKEN", ""),
         verbose=verbose,
         no_enrich=no_enrich,
     )
@@ -129,6 +131,7 @@ def _log_api_key_status(config: Config) -> None:
         "SeatGeek": config.seatgeek_client_id,
         "Spotify": config.spotify_client_id,
         "YouTube": config.youtube_api_key,
+        "DICE": config.dice_api_token,
     }
     for name, key in keys.items():
         if key and key != "your_key_here":
